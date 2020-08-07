@@ -13,9 +13,37 @@ One could imagine solving this by introducing variables using a templating langu
 `verdi computer setup` and its colleagues would then need to detect these template variables and prompt the user for them.
 It may be possible and worthwhile to investigate this route, but it is also clear that it adds complexity by introducing another level of prompting & logic.
 
-For the time being, a simpler solution is to address 1. by providing separate yaml files for the different variants (resulting in some duplication), and to address 2. by leaving user-specific customizations outside the yaml file and letting users overwrite the default values with the ones they desire.
+## Single-file build of the registry
 
-For example, the following overwrites the computer `label` and lets the user enter their own `prepend-text` (confirmed by Ctrl+D).
+While the folder structure is a useful and simple way of organisation, it is not ideal when you would like to write a command line client or graphical user interface to help users set up codes from the registry (you'll need a local clone of the repository; traverse the directory structure, ...).
+Short of a fully fledged API, we can use CI on the `master` branch in order to build a nested yaml file that contains all configuration information in the repository.
+
+The structure could be something like
+```yaml
+---
+computers:
+  - directory: daint-mc
+    computer:
+      label: ...
+      prepend-text: ...
+    codes:
+      - label: ...
+        ...
+      - label: ...
+        ...
+  - directory: fidis
+    ...
 ```
-verdi computer setup --config https://.../computers/daint-mc/daint-mc.yml --label my-daint-mc --prepend-text "$(cat)"
-```
+
+
+## Sharing configuration information via AiiDA export files
+
+Instead of sharing information on Computer and Code configurations through yaml files, as done here, one could also share them through AiiDA export files.
+E.g. the registry could use CI in order to build an AiiDA export file containing all computers and codes defined in the registry.
+
+At first sight, this has the advantage that AiiDA users won't just have computers of the same *name* - the corresponding AiiDA *entities* (including the UUID) will be the same [1], which is useful information when trying to reproduce someone else's work.
+
+However, in order to reap these benefits, users would need to use computers *exactly* as configured in the registry, which is probably not flexible enough for everyday use.
+Using the same names is, in practice, already a big step forward; and the built-in hashing functionality makes it easy to check whether the content of two AiiDA entities is in fact identical (even if they do not share the same UUID).
+
+[1] One could try playing some tricks on the registry side in order to make sure that the UUIDs only change, when the actual computer/code configuration changes.

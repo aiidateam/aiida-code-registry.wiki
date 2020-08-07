@@ -13,9 +13,9 @@ One could imagine solving this by introducing variables using a templating langu
 `verdi computer setup` and its colleagues would then need to detect these template variables and prompt the user for them.
 It may be possible and worthwhile to investigate this route, but it is also clear that it adds complexity by introducing another level of prompting & logic.
 
-For the time being, a simpler solution is to address 1. by simply providing separate yaml files for the different variants and to address 2. by leaving user-specific customizations outside of the yaml file and letting users overwrite the default values with the ones they desire.
+For the time being, a simpler solution is to address 1. by providing separate yaml files for the different variants (resulting in some duplication), and to address 2. by leaving user-specific customizations outside the yaml file and letting users overwrite the default values with the ones they desire.
 
-For example, the following overwrites the `label` and lets the user enter their own `prepend-text` (followed by Ctrl+D).
+For example, the following overwrites the computer `label` and lets the user enter their own `prepend-text` (confirmed by Ctrl+D).
 ```
 verdi computer setup --config https://.../computers/daint-mc/daint-mc.yml --label my-daint-mc --prepend-text "$(cat)"
 ```
